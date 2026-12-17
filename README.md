@@ -2,113 +2,157 @@
 
 <img src="./assets/unraid-banner.png" alt="Unraid Infrastructure — self-hosted services, virtualisation and storage" width="100%">
 
-**A personal home server and infrastructure learning environment**
+**A self-hosted infrastructure and virtualisation lab**
 
 </div>
 
 ## Overview
 
-This project documents my self-hosted Unraid server, which I use to explore practical IT infrastructure, container deployment, virtualisation, storage management and troubleshooting. The system combines media services, personal workloads and an IT/cybersecurity learning environment on a compact home server.
+This project documents my self-hosted Unraid server, built to develop practical experience in IT infrastructure, container deployment, virtualisation, storage management and troubleshooting. It combines media services, local AI experimentation, personal workloads and a cybersecurity learning environment on a compact home server.
 
-My focus is hands-on operation: building and maintaining the host, configuring applications, investigating issues and documenting what I learn.
-
-**Status:** Personal lab in use — continuously evolving. This is a portfolio documentation repository, not a live management console.
+**Status:** In use and continuously evolving. This repository documents the infrastructure; it is not a live management console.
 
 ## Hardware
 
-| Component | Configuration |
+| Component | Current configuration |
 | --- | --- |
 | Chassis | Jonsbo N4 |
 | Motherboard | ASRock B365M Pro4 |
-| Processor | Intel Core i5-9600 |
-| Memory | 32 GB DDR4 (current); 64 GB planned upgrade |
-| NVMe storage | 1 TB NVMe SSD, as documented in the server project |
-| Additional storage | HDD/SSD storage; capacity and allocation to be confirmed from the current host inventory |
-| Host operating system | Unraid |
+| Processor | Intel Core i5-9600 @ 3.10 GHz |
+| Graphics | MSI NVIDIA GeForce GTX 1650 — 4 GB GDDR6 |
+| Memory | 32 GB DDR4 installed; 64 GB planned |
+| Data array | 16 TB across four HDDs (6 + 3 + 4 + 3 TB) |
+| Cache pool | 1 TB NVMe SSD · ZFS |
+| Boot device | USB flash drive, approximately 64 GB |
+| Operating system | Unraid |
 
-The exact disk layout, parity allocation and current software versions will be documented after a fresh inventory. The memory target is a planned upgrade, not installed capacity.
+Hardware inventory reflects the December 2026 screenshots and the project owner's component information. The array currently has **no parity disk**. The 64 GB memory target is a planned upgrade, not installed capacity.
 
-## Infrastructure overview
+## Logical infrastructure overview
 
 ```mermaid
 flowchart TD
-    C[Local client devices] --> H[Unraid server]
+    C[Local client devices] --> H[Unraid host]
     H --> D[Docker workloads]
-    H --> V[Virtual machine workloads]
-    H --> S[Storage and data management]
-    D --> M[Media and service workflows]
-    D --> R[Research and experimentation]
-    V --> L[Linux and security learning lab]
+    H --> V[Virtual machines]
+    H --> S[Storage]
+    D --> M[Media and self-hosted services]
+    D --> A[Local AI and automation]
+    D --> B[Monitoring and backup tools]
+    V --> L[Linux and security lab]
+    V --> W[Windows and Android]
+    S --> N[1 TB NVMe cache]
+    S --> R[16 TB data array]
 ```
 
-This is a logical overview rather than the physical network topology. It intentionally excludes IP addresses, external access configuration, network routes and exact disk assignments.
+This is a logical overview, not a physical network map. Private network details are intentionally omitted.
 
-## Container and application experience
+## Container workloads
 
-The services below have been used or explored during the server project. Their presence here does not assert that every service is currently running or that all integrations are complete.
+The server is organised into Docker application groups. The captured group view shows 39 grouped containers, with 36 running at the time of capture; additional standalone services are also visible. A running container does not by itself prove that the application or its integrations are fully functional.
 
-| Workload | Services / technologies | Experience |
+| Workload | Selected tools | Practical focus |
 | --- | --- | --- |
-| Media serving | Plex | Self-hosted media service configuration |
-| Media management | Sonarr, Radarr, Prowlarr, Overseerr, qBittorrent | Container setup and integration workflows; for lawful content |
-| Scheduled media | ErsatzTV | Channel scheduling, programme rotation and visual overlays |
-| Media collection tooling | Kometa | Configuration and integration troubleshooting; token-dependent setup not fully verified |
-| Service dashboard | Homepage | Central navigation for self-hosted services |
-| Strategy research | Freqtrade | Docker-based historical backtesting and diagnostic analysis |
-| Virtualisation | Linux virtual machines | Guest operating systems and hands-on lab exercises |
+| Media and automation | Plex, ErsatzTV, Sonarr, Radarr, Prowlarr, Overseerr | Media service configuration, scheduling and integration |
+| Local AI and voice | Ollama, Open WebUI, faster-whisper, Piper, LiveKit | Local model and voice-workflow experimentation |
+| Networking and identity | Reverse proxy, DNS and Authentik | Service integration and identity-management exploration |
+| Monitoring and utilities | Netdata, Glances, dashdot, Mosquitto | Resource visibility and application tooling |
+| Data and backup | Immich, UrBackup, PostgreSQL, Redis | Persistent data, self-hosted photo management and backup tooling |
+| Smart home | Home Assistant | Home automation experimentation |
+| Research | Freqtrade | Containerised historical backtesting and diagnostics |
+
+Services are shown as configured or explored, not as a guarantee of present availability. The detailed public installation guide is a separate project planned for publication.
+
+## Virtualisation
+
+Five virtual machines are configured on the host. These are used for operating-system experimentation and security learning.
+
+| Guest | vCPUs | Allocated memory | Virtual disk |
+| --- | ---: | ---: | ---: |
+| Android | 2 | 3 GB | 15 GB |
+| Kali Linux | 2 | 4 GB | 40 GB |
+| Metasploitable | 2 | 1 GB | 8 GB |
+| Ubuntu (defensive lab) | 2 | 4 GB | 30 GB |
+| Windows 11 | 4 | 6 GB | 233 GB |
+
+The VM inventory lists the GTX 1650 as the Windows 11 guest's graphics device. This documents the configuration, not a measured passthrough performance result. All guests were stopped when the screenshots were captured; they are started as needed. The cybersecurity exercises will be documented separately in the Cybersecurity HomeLab repository.
 
 ## Storage and maintenance
 
-The server combines NVMe and additional physical storage for personal data and workloads. The project covers the practical relationship between application configuration, persistent data and storage allocation.
+| Storage layer | Capacity | Filesystem / role |
+| --- | ---: | --- |
+| Data drive 1 | 6 TB | XFS |
+| Data drive 2 | 3 TB | XFS |
+| Data drive 3 | 4 TB | NTFS |
+| Data drive 4 | 3 TB | NTFS |
+| NVMe cache | 1 TB nominal | ZFS |
+| USB boot | ~64 GB | Unraid boot media |
 
-Areas of work include:
+The host uses the array and cache for different workloads, including container application data, virtual machine disks and file shares. The December capture shows the array started and cache online, but no configured parity disk. Backup tooling is present; restore testing and retention policies are not yet documented. Parity and backup should be treated as separate protection measures.
 
-- Managing container applications and their persistent configuration.
-- Reviewing disk and volume allocation during changes to the server.
-- Investigating service connectivity and data-access problems.
-- Planning memory and storage upgrades.
-- Documenting recovery and backup procedures as they are validated.
+## Screenshots
 
-No storage redundancy level, backup retention, restore-test outcome or current disk health is claimed without fresh evidence.
+The images below document the host interface at the time of capture, not live telemetry.
+
+### Host dashboard
+
+![Unraid dashboard showing system resources, service groups and storage](./assets/screenshots/dashboard.webp)
+
+### Docker workloads
+
+![Privacy-redacted Docker workload overview](./assets/screenshots/docker-redacted.png)
+
+### Virtual machines
+
+![Virtual machine inventory and graphics assignment](./assets/screenshots/virtual-machines.webp)
+
+<details>
+<summary>Storage and file shares</summary>
+
+![Privacy-redacted storage overview](./assets/screenshots/storage-redacted.png)
+
+![Privacy-redacted file share allocation overview](./assets/screenshots/shares-redacted.png)
+
+</details>
+
+The dashboard and VM images are original captures; the Docker, storage and shares views are AI-assisted redacted derivatives for presentation. The redacted views are not exact forensic records; the written inventory above is based on the original captures. The generic host label remains visible in the original views.
 
 ## Troubleshooting case study: host connectivity
 
-During the Freqtrade data-download work, the server experienced connectivity problems. An archived diagnostic capture showed the physical interface attached to the host bridge, along with Docker and virtualisation network interfaces. Earlier troubleshooting also recorded a failed IP-level connectivity test with a network-unreachable error.
+During Freqtrade data-download work, I investigated a server connectivity issue. Diagnostic captures showed the host bridge, Docker and virtualisation interfaces. An earlier IP-level test returned a network-unreachable error.
 
-The investigation focused on differentiating DNS problems from lower-level routing or interface problems, reviewing local interface states, bridge membership and route information rather than treating every failure as an application problem.
+The investigation focused on differentiating DNS problems from lower-level routing or interface problems, reviewing link states, bridge membership and routing rather than assuming an application fault.
 
-See [sanitised case notes](./docs/network-troubleshooting.md). The complete original log and private network identifiers are not distributed. The final root cause and recovery steps are not asserted from the available evidence.
+See [sanitised case notes](./docs/network-troubleshooting.md). Raw logs and private network identifiers are not distributed. The retained evidence does not establish the final root cause or exact recovery steps.
 
 ## Skills demonstrated
 
 | Area | Practical focus |
 | --- | --- |
-| Hardware | Compact server assembly, component selection and upgrade planning |
-| Linux administration | Shell-based diagnostics and understanding host/interface state |
-| Containers | Docker deployment, service configuration and integration troubleshooting |
-| Virtualisation | Operation of Linux guest systems for learning and experimentation |
-| Networking | Host bridge awareness, local connectivity and troubleshooting |
-| Documentation | Technical workflow explanation, diagrams and issue recording |
+| Hardware | Compact server assembly, component selection and upgrades |
+| Linux administration | Shell diagnostics and host/interface state |
+| Containers | Docker deployment, configuration and integration troubleshooting |
+| Virtualisation | Guest provisioning, resource allocation and graphics-device assignment |
+| Storage | Cache and data-array management, filesystem awareness |
+| Monitoring | Service status and resource visibility |
+| Networking | Bridge awareness, connectivity and troubleshooting |
+| Documentation | Technical workflows, diagrams and issue recording |
 
-The security lab will be documented separately in the Cybersecurity HomeLab portfolio. This repository focuses on the infrastructure layer.
-
-## Development and documentation roadmap
+## Roadmap
 
 - [x] Establish the Unraid home server.
-- [x] Configure and explore container workloads.
-- [x] Run Linux virtual machines for practical lab work.
+- [x] Configure container workloads and virtual machines.
+- [x] Record current hardware and storage inventory.
+- [x] Add GTX 1650 graphics hardware.
 - [x] Investigate host networking and application integration problems.
-- [ ] Upgrade memory from 32 GB to 64 GB.
-- [ ] Capture a current sanitised hardware, storage and container inventory.
-- [ ] Add annotated screenshots of the actual host and service views.
-- [ ] Document and verify storage protection, backup and restore procedures.
+- [ ] Expand memory from 32 GB to 64 GB.
+- [ ] Review array parity and document backup and restore validation.
 - [ ] Publish a separate interactive Unraid installation guide.
+- [ ] Expand the separate Cybersecurity HomeLab documentation.
 
 ## Scope and privacy
 
-The documentation reflects my personal project history and the configuration confirmed during portfolio preparation. The live host was not accessed, and current service health, disk health, uptime, resource use and restore capability have not been independently verified.
-
-This public repository does not contain real IP or MAC addresses, hostnames, credentials, API keys, tokens, private Docker configuration, personal media files or raw system logs. Diagrams are illustrative, not live telemetry.
+The repository documents a personal infrastructure project using supplied screenshots and project information. It does not expose the live host, credentials, API keys, tokens, private network addresses, physical device serial numbers or personal files. Diagrams are illustrative. No independent health checks, uptime guarantees or recovery tests are claimed.
 
 ---
 
